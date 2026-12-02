@@ -397,3 +397,39 @@ document.addEventListener('DOMContentLoaded', function() {
         observer.observe(el);
     });
 });
+
+// Private review tools load only after a credential has been stored on this site.
+(function () {
+  "use strict";
+
+  var SITE_ORIGIN = "https://thesalesguy.com.au";
+  var API_ORIGIN = "https://feedback-pins.lawrencebrennan.workers.dev";
+  var PROJECT_ID = "proj_the_sales_guy";
+  var TOKEN_KEY = "ff_reviewer_token";
+  var TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
+
+  try {
+    if (window.location.origin !== SITE_ORIGIN) return;
+    if (new URLSearchParams(window.location.search).has("ff_token")) return;
+    var token = window.localStorage.getItem(TOKEN_KEY);
+    if (!token || !TOKEN_PATTERN.test(token)) return;
+    if (document.querySelector("script[data-feedback-loader]")) return;
+
+    var widget = document.createElement("script");
+    widget.src = "/js/vendor/fasterfixes-widget-1.2.0.js";
+    widget.async = false;
+    widget.setAttribute("data-feedback-loader", "true");
+    widget.setAttribute("data-project-id", PROJECT_ID);
+    widget.setAttribute("data-api-origin", API_ORIGIN);
+    widget.setAttribute("data-capture-diagnostics", "false");
+    widget.onload = function () {
+      var submit = document.createElement("script");
+      submit.src = API_ORIGIN + "/submit.js";
+      submit.setAttribute("data-project-id", PROJECT_ID);
+      document.head.appendChild(submit);
+    };
+    document.head.appendChild(widget);
+  } catch (_) {
+    /* Missing or inaccessible reviewer state must never load the widget. */
+  }
+})();

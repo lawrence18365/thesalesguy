@@ -1,6 +1,28 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <!-- Remove the private review credential before analytics reads the URL. -->
+    <script>
+        (function () {
+          "use strict";
+
+          var SITE_ORIGIN = "https://thesalesguy.com.au";
+          var TOKEN_KEY = "ff_reviewer_token";
+
+          try {
+            if (window.location.origin !== SITE_ORIGIN || window.location.pathname !== "/") return;
+            var fragment = window.location.hash;
+            var match = /^#ff_token=([A-Za-z0-9_-]{43})$/.exec(fragment);
+            if (!match) return;
+
+            var cleanUrl = window.location.pathname + window.location.search;
+            window.history.replaceState(null, "", cleanUrl);
+            window.localStorage.setItem(TOKEN_KEY, match[1]);
+          } catch (_) {
+            /* Fail closed when URL or storage operations are unavailable. */
+          }
+        })();
+    </script>
     <!-- Google Tag Manager -->
     <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
     new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
@@ -476,7 +498,7 @@
         </div>
     </footer>
 
-    <script src="js/main.js"></script>
+    <script src="js/main.js?v=feedback-pins-1"></script>
 
     <!-- Schema.org Structured Data for SEO -->
 
